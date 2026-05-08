@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>តេស្ដ PISA គណិតវិទ្យា ថ្នាក់ទី៧</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Battambang', Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .instructions {
+            background-color: #e8f4f8;
+            padding: 15px;
+            border-left: 5px solid #3498db;
+            border-radius: 5px;
+            margin-bottom: 25px;
+        }
+        .instructions ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .question-card {
+            background: #fafafa;
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        .question-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+        }
+        .options {
+            list-style: none;
+            padding: 0;
+        }
+        .options li {
+            margin-bottom: 10px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .options label:hover {
+            background: #eef2f5;
+        }
+        .options input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 1.2em;
+            font-family: 'Battambang', sans-serif;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover {
+            background-color: #219150;
+        }
+        #result-container {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #fdfbfb;
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+        }
+        .score-highlight {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .detail-results {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+        .text-green { color: #27ae60; }
+        .text-red { color: #e74c3c; }
+        .text-orange { color: #f39c12; }
+        .correct-answer-hint {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #27ae60;
+            font-weight: bold;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>តេស្ដ PISA គណិតវិទ្យា ថ្នាក់ទី៧</h1>
+    
+    <div class="instructions">
+        <strong>ការណែនាំអំពីការដាក់ពិន្ទុ៖</strong>
+        <ul>
+            <li>មាន <b>២០ សំណួរ</b> (ពិន្ទុពេញ ២០)</li>
+            <li>ឆ្លើយត្រូវ៖ <span class="text-green"><b>+១ ពិន្ទុ</b></span></li>
+            <li>ឆ្លើយខុស៖ <span class="text-red"><b>កាត់ ១ ពិន្ទុ (-១)</b></span></li>
+            <li>រំលង (មិនឆ្លើយ)៖ <span class="text-orange"><b>កាត់ ០.៥ ពិន្ទុ (-០.៥)</b></span></li>
+        </ul>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" class="btn-submit" onclick="submitQuiz()">បញ្ជូនចម្លើយ និងមើលលទ្ធផល</button>
+    </form>
+
+    <div id="result-container">
+        <h2>លទ្ធផលរបស់អ្នក</h2>
+        <div class="score-highlight" id="final-score">០ / ២០</div>
+        <div class="detail-results">
+            <div class="text-green">✅ ត្រូវ៖ <span id="correct-count">0</span></div>
+            <div class="text-red">❌ ខុស៖ <span id="wrong-count">0</span></div>
+            <div class="text-orange">⚠️ រំលង៖ <span id="skip-count">0</span></div>
+        </div>
+        <button class="btn-submit" style="background:#3498db; margin-top:20px; width:auto; padding:10px 20px;" onclick="location.reload()">ធ្វើតេស្ដម្ដងទៀត</button>
+    </div>
+</div>
+
+<script>
+    const questions =[
+        {
+            q: "១. <b>ការធ្វើនំ៖</b> ដើម្បីធ្វើនំផេនខេក (Pancake) ចំនួន ១០ គេត្រូវការម្សៅ ២ ពែង។ តើគេត្រូវការម្សៅប៉ុន្មានពែង ដើម្បីធ្វើនំចំនួន ២៥?",
+            options:["៣ ពែង", "៤ ពែង", "៥ ពែង", "៦ ពែង"],
+            ans: 2 // index 2 -> 5 ពែង
+        },
+        {
+            q: "២. <b>ការបញ្ចុះតម្លៃ៖</b> កង់មួយមានតម្លៃ ៤០ ដុល្លារ។ ហាងបានបញ្ចុះតម្លៃ ២០%។ តើកង់នោះមានតម្លៃប៉ុន្មានក្រោយពេលបញ្ចុះតម្លៃ?",
+            options:["៨ ដុល្លារ", "៣២ ដុល្លារ", "៣៨ ដុល្លារ", "២០ ដុល្លារ"],
+            ans: 1
+        },
+        {
+            q: "៣. <b>ចំណុះធុងទឹក៖</b> ធុងទឹកមួយមានរាងជាគូប ដែលមានប្រវែងជ្រុង ១,៥ ម៉ែត្រ។ តើធុងនេះអាចផ្ទុកទឹកបានប៉ុន្មានម៉ែត្រគូប?",
+            options:["៣ ម៉ែត្រគូប", "៤,៥ ម៉ែត្រគូប", "៣,៣៧៥ ម៉ែត្រគូប", "៦ ម៉ែត្រគូប"],
+            ans: 2
+        },
+        {
+            q: "៤. <b>ល្បឿន និងចម្ងាយ៖</b> រថភ្លើងមួយធ្វើដំណើរក្នុងល្បឿនថេរ ៦០ គីឡូម៉ែត្រក្នុងមួយម៉ោង។ តើវាត្រូវការពេលប៉ុន្មាននាទី ដើម្បីធ្វើដំណើរបានចម្ងាយ ១៥ គីឡូម៉ែត្រ?",
+            options:["១៥ នាទី", "២០ នាទី", "៣០ នាទី", "៤៥ នាទី"],
+            ans: 0
+        },
+        {
+            q: "៥. <b>ប្រភាគ៖</b> សុខញ៉ាំភីហ្សាអស់ ១/៣ នៃភីហ្សាមួយ។ បន្ទាប់មក មិត្តរបស់គាត់ញ៉ាំ ១/២ នៃភីហ្សា<b>ដែលនៅសល់</b>។ តើមានភីហ្សាប៉ុន្មានភាគដែលនៅសល់មិនទាន់ញ៉ាំ?",
+            options:["១/៦", "១/៣", "១/២", "១/៤"],
+            ans: 1
+        },
+        {
+            q: "៦. <b>មធ្យមភាគ៖</b> សិស្សម្នាក់ទទួលបានពិន្ទុ ៧, ៨, និង ៦ សម្រាប់ការប្រឡង ៣ ដង។ តើគាត់ត្រូវទទួលបានពិន្ទុប៉ុន្មានសម្រាប់ការប្រឡងលើកទី៤ ដើម្បីឲ្យមធ្យមភាគពិន្ទុទាំង៤ ស្មើនឹង ៨?",
+            options: ["១០", "១១", "៩", "៨"],
+            ans: 1
+        },
+        {
+            q: "៧. <b>ការប្ដូរប្រាក់៖</b> ប្រសិនបើ ១ ដុល្លារ ស្មើនឹង ៤១០០ រៀល តើទឹកប្រាក់ ៣២៨០០ រៀល ស្មើនឹងប៉ុន្មានដុល្លារ?",
+            options:["៦ ដុល្លារ", "៧ ដុល្លារ", "៨ ដុល្លារ", "៩ ដុល្លារ"],
+            ans: 2
+        },
+        {
+            q: "៨. <b>សមាមាត្រ៖</b> នៅក្នុងថ្នាក់មួយមានសិស្សសរុប ៣៥ នាក់។ ផលធៀបរវាងសិស្សប្រុស និងសិស្សស្រីគឺ ៣:៤ ។ តើមានសិស្សស្រីចំនួនប៉ុន្មាននាក់?",
+            options:["១៥ នាក់", "២០ នាក់", "២៥ នាក់", "៣០ នាក់"],
+            ans: 1
+        },
+        {
+            q: "៩. <b>ការលូតលាស់៖</b> ដើមឈើមួយកម្ពស់ ៥០ សង់ទីម៉ែត្រ។ វាលូតលាស់ ៥ សង់ទីម៉ែត្រជារៀងរាល់ខែ។ តើត្រូវការពេលប៉ុន្មានខែ ដើម្បីឲ្យវាមានកម្ពស់ ១ ម៉ែត្រ (១០០ សង់ទីម៉ែត្រ)?",
+            options:["៥ ខែ", "១០ ខែ", "១៥ ខែ", "២០ ខែ"],
+            ans: 1
+        },
+        {
+            q: "១០. <b>ប្រូបាប៖</b> នៅក្នុងប្រអប់មួយមានបាល់ពណ៌ក្រហម ៣ ពណ៌ខៀវ ២ និងពណ៌លឿង ៥។ ប្រសិនបើចាប់យកបាល់មួយដោយចៃដន្យ តើប្រូបាបដែលចាប់បានបាល់ពណ៌ខៀវមានប៉ុន្មានភាគរយ?",
+            options: ["២០%", "៣០%", "៥០%", "២%"],
+            ans: 0
+        },
+        {
+            q: "១១. <b>ពេលវេលា៖</b> កម្មវិធីទូរទស្សន៍មួយចាប់ផ្តើមនៅម៉ោង ១៤:៤៥ និងបញ្ចប់នៅម៉ោង ១៦:២០។ តើកម្មវិធីនោះមានរយៈពេលប៉ុន្មាន?",
+            options:["១ ម៉ោង និង ២៥ នាទី", "១ ម៉ោង និង ៣៥ នាទី", "១ ម៉ោង និង ៤៥ នាទី", "២ ម៉ោង"],
+            ans: 1
+        },
+        {
+            q: "១២. <b>ធរណីមាត្រ (ផ្ទៃក្រឡា)៖</b> សួនច្បាររាងចតុកោណកែងមួយមានបរិមាត្រ ២៦ ម៉ែត្រ និងមានទទឹង ៥ ម៉ែត្រ។ តើផ្ទៃក្រឡារបស់វាមានប៉ុន្មានម៉ែត្រការ៉េ?",
+            options:["៤០ ម៉ែត្រការ៉េ", "៣០ ម៉ែត្រការ៉េ", "៥០ ម៉ែត្រការ៉េ", "១៣០ ម៉ែត្រការ៉េ"],
+            ans: 0
+        },
+        {
+            q: "១៣. <b>ភាគរយចំណេញ៖</b> អាជីវករម្នាក់ទិញទូរសព្ទមួយគ្រឿងតម្លៃ ២០០ ដុល្លារ ហើយលក់ទៅវិញក្នុងតម្លៃ ២៥០ ដុល្លារ។ តើគាត់ចំណេញបានប៉ុន្មានភាគរយ?",
+            options: ["២០%", "២៥%", "៥០%", "១៥%"],
+            ans: 1
+        },
+        {
+            q: "១៤. <b>មាត្រដ្ឋានផែនទី៖</b> នៅលើផែនទី ខ្នាតគឺ ១ សង់ទីម៉ែត្រ ស្មើនឹង ១៥ គីឡូម៉ែត្រ។ ប្រសិនបើទីក្រុងពីរមានចម្ងាយ ៦ សង់ទីម៉ែត្រលើផែនទី តើចម្ងាយពិតប្រាកដគឺប៉ុន្មាន?",
+            options:["៦០ គីឡូម៉ែត្រ", "៧៥ គីឡូម៉ែត្រ", "៩០ គីឡូម៉ែត្រ", "១០៥ គីឡូម៉ែត្រ"],
+            ans: 2
+        },
+        {
+            q: "១៥. <b>តក្កវិទ្យា (Pattern)៖</b> តើលេខបន្ទាប់ក្នុងលំដាប់នេះជាលេខអ្វី? ២, ៦, ១២, ២០, ៣០, ...",
+            options:["៣៨", "៤០", "៤២", "៤៤"],
+            ans: 2
+        },
+        {
+            q: "១៦. <b>ការប្រៀបធៀបប្រភាគ៖</b> តើប្រភាគមួយណាដែលមានតម្លៃធំជាងគេ?",
+            options:["២/៣", "៣/៤", "៤/៥", "៥/៧"],
+            ans: 2
+        },
+        {
+            q: "១៧. <b>សមាមាត្រផ្ទាល់៖</b> សូកូឡា ១០០ ក្រាម ផ្តល់ថាមពល ៥៣០ កាឡូរី។ តើសូកូឡា ២៥ ក្រាម ផ្តល់ថាមពលប៉ុន្មានកាឡូរី?",
+            options:["១៣២,៥ កាឡូរី", "១២០ កាឡូរី", "២៦៥ កាឡូរី", "១៥០ កាឡូរី"],
+            ans: 0
+        },
+        {
+            q: "១៨. <b>ពិជគណិត៖</b> ចូរប៉ាន់ស្មាន៖ ខ្ញុំគិតលេខមួយ គុណវាជាមួយ ៣ រួចដក ២ ចេញ លទ្ធផលគឺ ១៩។ តើលេខនោះជាលេខអ្វី?",
+            options: ["៥", "៦", "៧", "៨"],
+            ans: 2
+        },
+        {
+            q: "១៩. <b>ចំនួនរ៉ឺឡាទីប៖</b> សីតុណ្ហភាពនៅពេលព្រឹកគឺ 15°C។ នៅពេលថ្ងៃត្រង់ សីតុណ្ហភាពបានកើនឡើង 8°C ហើយនៅពេលយប់វាបានធ្លាក់ចុះ 12°C វិញ។ តើសីតុណ្ហភាពនៅពេលយប់គឺប៉ុន្មាន?",
+            options: ["11°C", "10°C", "23°C", "5°C"],
+            ans: 0
+        },
+        {
+            q: "២០. <b>ប្រតិបត្តិការលេខ៖</b> គណនីធនាគាររបស់នារីមានប្រាក់ ៥០០ ដុល្លារ។ នាងបានដក ១៥០ ដុល្លារ ដើម្បីទិញអីវ៉ាន់ ហើយបន្ទាប់មកនាងបានដាក់ប្រាក់បញ្ញើបន្ថែម ៧៥ ដុល្លារ។ តើពេលនេះនាងមានប្រាក់ប៉ុន្មានក្នុងគណនី?",
+            options:["៤២៥ ដុល្លារ", "៣៥០ ដុល្លារ", "៥៧៥ ដុល្លារ", "៧២៥ ដុល្លារ"],
+            ans: 0
+        }
+    ];
+
+    const container = document.getElementById('questions-container');
+
+    // Generate Questions
+    questions.forEach((item, index) => {
+        let optionsHtml = '';
+        const labels = ['ក', 'ខ', 'គ', 'ឃ'];
+        
+        item.options.forEach((opt, optIndex) => {
+            optionsHtml += `
+                <li>
+                    <label>
+                        <input type="radio" name="q${index}" value="${optIndex}">
+                        ${labels[optIndex]}. ${opt}
+                    </label>
+                </li>
+            `;
+        });
+        
+        // Add "Skip" Option (Selected by Default)
+        optionsHtml += `
+            <li>
+                <label style="color: #f39c12; font-style: italic;">
+                    <input type="radio" name="q${index}" value="skip" checked>
+                    ង. មិនឆ្លើយ (រំលង) 
+                </label>
+            </li>
+        `;
+
+        container.innerHTML += `
+            <div class="question-card" id="card-q${index}">
+                <div class="question-title">${item.q}</div>
+                <ul class="options">
+                    ${optionsHtml}
+                </ul>
+                <div class="correct-answer-hint" id="hint-q${index}">ចម្លើយត្រឹមត្រូវគឺ៖ ${labels[item.ans]}. ${item.options[item.ans]}</div>
+            </div>
+        `;
+    });
+
+    function submitQuiz() {
+        if(!confirm("តើអ្នកពិតជាចង់បញ្ជូនចម្លើយមែនទេ?")) return;
+
+        let totalScore = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skipCount = 0;
+
+        questions.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            const card = document.getElementById(`card-q${index}`);
+            const hint = document.getElementById(`hint-q${index}`);
+            
+            // Disable all inputs
+            const allRadios = document.querySelectorAll(`input[name="q${index}"]`);
+            allRadios.forEach(radio => radio.disabled = true);
+
+            if (selected.value === "skip") {
+                totalScore -= 0.5;
+                skipCount++;
+                card.style.borderLeft = "5px solid #f39c12"; // Orange for skip
+            } else if (parseInt(selected.value) === item.ans) {
+                totalScore += 1;
+                correctCount++;
+                card.style.borderLeft = "5px solid #27ae60"; // Green for correct
+                card.style.backgroundColor = "#eafaf1";
+            } else {
+                totalScore -= 1;
+                wrongCount++;
+                card.style.borderLeft = "5px solid #e74c3c"; // Red for wrong
+                card.style.backgroundColor = "#fdf2f0";
+                hint.style.display = "block"; // Show correct answer
+            }
+        });
+
+        // Hide Submit button
+        document.querySelector('.btn-submit').style.display = 'none';
+
+        // Update Results
+        const resultContainer = document.getElementById('result-container');
+        resultContainer.style.display = 'block';
+        
+        const finalScoreEl = document.getElementById('final-score');
+        finalScoreEl.innerText = `${totalScore} / ២០`;
+        
+        if (totalScore >= 10) {
+            finalScoreEl.style.color = "#27ae60";
+        } else if (totalScore > 0) {
+            finalScoreEl.style.color = "#f39c12";
+        } else {
+            finalScoreEl.style.color = "#e74c3c";
+        }
+
+        document.getElementById('correct-count').innerText = `${correctCount} (+${correctCount})`;
+        document.getElementById('wrong-count').innerText = `${wrongCount} (-${wrongCount})`;
+        document.getElementById('skip-count').innerText = `${skipCount} (-${skipCount * 0.5})`;
+        
+        // Scroll to result
+        resultContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
